@@ -1,0 +1,160 @@
+name: aipathfinder
+services:
+  backend:
+    build:
+      context: /home/hassan/Devalopment/AI Path Finder/backend
+      dockerfile: Dockerfile
+    command:
+      - uvicorn
+      - main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+    container_name: pathfinder_backend
+    depends_on:
+      db:
+        condition: service_healthy
+        required: true
+      ollama:
+        condition: service_healthy
+        required: true
+      redis:
+        condition: service_healthy
+        required: true
+    environment:
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      DATABASE_URL: postgresql+asyncpg://postgres:Samneeb27%40@db:5432/pathfinder
+      DEBUG: "false"
+      ENVIRONMENT: development
+      JWT_SECRET_KEY: swn-Zie_3qdqIXc6Mxw10Fs5FZndJgqbvXGD-nHfr9Dwb5aPYdTntbRH4gVA2BtpNzVD0ZsuZH2Vyj1fSwyozQ
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: mistral
+      OLLAMA_TIMEOUT: "30"
+      OPENAI_API_KEY: your_openai_api_key_here
+      POSTGRES_DB: pathfinder
+      POSTGRES_PASSWORD: Samneeb27@
+      POSTGRES_PASSWORD_ENCODED: Samneeb27%40
+      POSTGRES_USER: postgres
+      REDIS_URL: redis://redis:6379/0
+      STRIPE_SECRET_KEY: your_stripe_secret_key_here
+      STRIPE_WEBHOOK_SECRET: your_stripe_webhook_secret_here
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 8000
+        published: "8000"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: /home/hassan/Devalopment/AI Path Finder/backend
+        target: /app
+        bind: {}
+  db:
+    container_name: pathfinder_db
+    environment:
+      POSTGRES_DB: pathfinder
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_PASSWORD: Samneeb27@
+      POSTGRES_USER: postgres
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres
+      timeout: 5s
+      interval: 5s
+      retries: 5
+    image: postgres:15-alpine
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 5432
+        published: "5432"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: postgres_data
+        target: /var/lib/postgresql/data
+        volume: {}
+  frontend:
+    build:
+      context: /home/hassan/Devalopment/AI Path Finder/frontend
+      dockerfile: Dockerfile
+    container_name: pathfinder_frontend
+    depends_on:
+      backend:
+        condition: service_started
+        required: true
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_WS_URL: ws://localhost:8000
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 3000
+        published: "3000"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        target: /app/node_modules
+        volume: {}
+  ollama:
+    container_name: pathfinder_ollama
+    healthcheck:
+      test:
+        - CMD
+        - /usr/bin/bash
+        - -c
+        - echo > /dev/tcp/localhost/11434
+      timeout: 5s
+      interval: 10s
+      retries: 10
+      start_period: 20s
+    image: ollama/ollama:latest
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 11434
+        published: "11434"
+        protocol: tcp
+    restart: unless-stopped
+    volumes:
+      - type: volume
+        source: ollama_data
+        target: /root/.ollama
+        volume: {}
+  redis:
+    container_name: pathfinder_redis
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 3s
+      interval: 5s
+      retries: 5
+    image: redis:7-alpine
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 6379
+        published: "6379"
+        protocol: tcp
+    restart: unless-stopped
+networks:
+  default:
+    name: aipathfinder_default
+volumes:
+  ollama_data:
+    name: aipathfinder_ollama_data
+  postgres_data:
+    name: aipathfinder_postgres_data

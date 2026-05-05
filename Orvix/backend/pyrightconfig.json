@@ -1,0 +1,12 @@
+{
+  "venvPath": "..",
+  "venv": ".pfvenv",
+  "pythonVersion": "3.11",
+  "include": [
+    "."
+  ],
+  "exclude": [
+    "__pycache__",
+    ".pytest_cache"
+  ]
+}
