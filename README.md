@@ -8,7 +8,7 @@
 
 <div align="center">
   <img src="./frontend/public/ai-pathfinder-logo.png" alt="AI Path Finder Logo" width="120" onerror="this.src='https://github.com/edent/SuperTinyIcons/raw/master/images/svg/robot.svg'"/>
-  <h1 align="center">🧠 AI Path Finder</h1>
+  <h1 align="center">🧠 Orvix</h1>
   <p align="center">
     <strong>An advanced, AI-powered adaptive learning and career upskilling platform.</strong>
     <br />
